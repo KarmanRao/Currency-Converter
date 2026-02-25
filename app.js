@@ -1,10 +1,14 @@
-const BASE_URL = "https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@latest/v1/currencies";
+const BASE_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies";
 
 const dropdowns = document.querySelectorAll(".dropdown select");
 const btn = document.querySelector("form button");
 const fromCurr = document.querySelector(".from select");
 const toCurr = document.querySelector(".to select");
 const msg = document.querySelector(".msg");
+
+document.addEventListener("load", () => {
+    updateExchangeRate();
+});
 
 for(let select of dropdowns){
     for(let currCode in countryList){
@@ -32,8 +36,12 @@ const updateFlag = (element) => {
     img.src = newSrc;
 };
 
-btn.addEventListener("click", async (evt) => {
+btn.addEventListener("click", (evt) => {
     evt.preventDefault();
+    updateExchangeRate();
+});
+
+updateExchangeRate = async () => {
     let amount = document.querySelector(".amount input");
     let amtVal = amount.value;
     if(amtVal === "" || amtVal < 1){
@@ -41,10 +49,15 @@ btn.addEventListener("click", async (evt) => {
         amount.value = "1";
     }
 
-    const URL = `${BASE_URL}/${fromCurr.value.toLowerCase()}/${toCurr.value.toLowerCase()}.json`
+    const from = fromCurr.value.toLowerCase();
+    const to = toCurr.value.toLowerCase();
+    const URL = `${BASE_URL}/${from}.json`;
     let response = await fetch(URL);
+    if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+    }
     let data = await response.json();
-    let rate = data[toCurr.value.toLowerCase()];
+    let rate = data[from][to];
     let finalAmount = amtVal * rate;
     msg.innerText = `${amtVal}${fromCurr.value} = ${finalAmount}${toCurr.value  }`
-});
+}
